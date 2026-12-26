@@ -45,12 +45,64 @@
 	let formName = $state('');
 	let formEmail = $state('');
 	let formDesc = $state('');
+	let formWebsite = $state('');
+	let formSubmitting = $state(false);
+	let formError = $state('');
 	let formSubmitted = $state(false);
 
-	function handleFormSubmit(e: Event) {
+	function resetForm() {
+		formName = '';
+		formEmail = '';
+		formDesc = '';
+		formWebsite = '';
+		formError = '';
+		formSubmitted = false;
+	}
+
+	async function handleFormSubmit(e: Event) {
 		e.preventDefault();
-		if (formName && formEmail) {
+		if (formSubmitting) return;
+
+		formError = '';
+		formSubmitting = true;
+
+		try {
+			const response = await fetch('/api/contact', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					name: formName,
+					email: formEmail,
+					description: formDesc,
+					website: formWebsite
+				})
+			});
+
+			if (!response.ok) {
+				let message = 'Could not send your blueprints. Please try again or email info@stereoit.com.';
+				try {
+					const data = await response.json();
+					if (data && typeof data.error === 'string' && data.error.trim()) {
+						message = `${data.error} You can also reach us at info@stereoit.com.`;
+					}
+				} catch {
+					// Keep default fallback error message
+				}
+				formError = message;
+				return;
+			}
+
+			formName = '';
+			formEmail = '';
+			formDesc = '';
+			formWebsite = '';
 			formSubmitted = true;
+		} catch {
+			formError = 'Network error while sending your blueprints. Please try again or email info@stereoit.com.';
+		} finally {
+			formSubmitting = false;
 		}
 	}
 </script>
@@ -519,7 +571,7 @@
 								Thank you. One of our master builders will review your description and get in touch with you shortly to schedule a conversation.
 							</p>
 							<button 
-								onclick={() => formSubmitted = false}
+								onclick={resetForm}
 								class="mt-4 font-mono text-[10px] text-primary uppercase border-b border-primary/20 pb-0.5 hover:text-text-main hover:border-text-main transition-all duration-300"
 							>
 								Submit Another Blueprint
@@ -570,12 +622,32 @@
 								</div>
 							</div>
 
+							<!-- Honeypot field for basic spam filtering -->
+							<div class="hidden" aria-hidden="true">
+								<label for="website">Website</label>
+								<input
+									type="text"
+									id="website"
+									name="website"
+									bind:value={formWebsite}
+									tabindex="-1"
+									autocomplete="off"
+								/>
+							</div>
+
+							{#if formError}
+								<p role="alert" class="text-xs font-sans text-red-500 border border-red-500/30 bg-red-500/10 rounded px-3 py-2 leading-relaxed">
+									{formError}
+								</p>
+							{/if}
+
 							<!-- Submit Trigger -->
 							<button 
 								type="submit"
-								class="w-full py-3.5 rounded bg-primary text-on-primary font-mono text-xs font-bold tracking-widest uppercase hover:bg-text-main hover:text-bg-primary transition-all duration-300 shadow-sm"
+								disabled={formSubmitting}
+								class="w-full py-3.5 rounded bg-primary text-on-primary font-mono text-xs font-bold tracking-widest uppercase hover:bg-text-main hover:text-bg-primary transition-all duration-300 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
 							>
-								Submit Blueprints
+								{formSubmitting ? 'Sending Blueprints...' : 'Submit Blueprints'}
 							</button>
 						</form>
 					{/if}

@@ -72,3 +72,54 @@ To install 35 specialized design-to-code skills (including Svelte 5 and shadcn c
 ```bash
 npx @booplex/stitch-kit
 ```
+
+## 4. Contact Form Delivery (Slack + Cloudflare Pages)
+
+The `#contact` form submits to `POST /api/contact` (`functions/api/contact.ts`), a Cloudflare Pages Function that forwards validated submissions to a Slack Incoming Webhook. No email backend is used; existing `mailto:info@stereoit.com` and `tel:+420776763478` links remain available for direct contact.
+
+### A. Create the Slack App & Incoming Webhook
+1. Go to [api.slack.com/apps](https://api.slack.com/apps) and click **Create New App** -> **From a manifest**.
+2. Select your Slack workspace, switch to the **YAML** tab, and paste:
+   ```yaml
+   display_information:
+     name: stereoIT Website
+     description: Delivers website contact form submissions to Slack.
+     background_color: "#0f172a"
+   features:
+     bot_user:
+       display_name: stereoIT Website
+       always_online: false
+   oauth_config:
+     scopes:
+       bot:
+         - incoming-webhook
+   settings:
+     org_deploy_enabled: false
+     socket_mode_enabled: false
+     token_rotation_enabled: false
+   ```
+3. After clicking **Create**, open **Incoming Webhooks** in the left sidebar.
+4. Click **Add New Webhook to Workspace**, pick the target channel, and click **Allow**.
+5. Copy the generated webhook URL (`https://hooks.slack.com/services/...`). Never commit it to git.
+
+### B. Configure `SLACK_WEBHOOK_URL` in Cloudflare Pages
+1. Open [dash.cloudflare.com](https://dash.cloudflare.com/) -> **Workers & Pages** -> **`stereoit-website`**.
+2. Go to **Settings** -> **Variables and Secrets**.
+3. Under **Production** (and optionally **Preview**), click **+ Add**:
+   - **Type**: `Secret`
+   - **Variable name**: `SLACK_WEBHOOK_URL`
+   - **Value**: your Slack Incoming Webhook URL
+4. Click **Save**.
+5. Trigger a **redeploy** (or push to `main`) so Cloudflare Pages applies the new secret to the live deployment.
+
+### C. Local Testing on Your Laptop
+`npx wrangler pages dev` reads **`.dev.vars`** (not `.env`). Create a gitignored `.dev.vars` file in the repository root:
+```env
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+```
+Then build and run the local Cloudflare Pages runtime:
+```bash
+npm run build
+npx wrangler pages dev build
+```
+Open `http://localhost:8788/#contact` to test the form end-to-end against Slack. (Alternatively, pass `--env-file .env` to `npx wrangler pages dev build` if you store the secret in `.env`.)

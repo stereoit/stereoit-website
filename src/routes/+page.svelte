@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { dev } from '$app/environment';
+	import { trackEvent } from '$lib/analytics';
 	import { onMount } from 'svelte';
 
 	// Svelte 5 state for interactive custom mouse glow
@@ -82,6 +83,7 @@
 			});
 
 			if (!response.ok) {
+				trackEvent('contact_form_submit_error', { reason: 'http_error' });
 				let message = 'Could not send your message. Please try again or email info@stereoit.com.';
 				try {
 					const data = await response.json();
@@ -95,12 +97,14 @@
 				return;
 			}
 
+			trackEvent('contact_form_submit_success');
 			formName = '';
 			formEmail = '';
 			formDesc = '';
 			formWebsite = '';
 			formSubmitted = true;
 		} catch {
+			trackEvent('contact_form_submit_error', { reason: 'network_error' });
 			formError = 'Network error while sending your message. Please try again or email info@stereoit.com.';
 		} finally {
 			formSubmitting = false;
@@ -188,6 +192,7 @@
 			<!-- Contact Button -->
 			<a
 				href="#contact"
+				onclick={() => trackEvent('cta_get_in_touch_click', { location: 'header' })}
 				class="px-4 py-2 rounded bg-primary text-on-primary text-sm font-medium hover:bg-text-main hover:text-bg-primary transition-all duration-200 shadow-sm"
 			>
 				Get in Touch
@@ -218,6 +223,7 @@
 					<div class="flex flex-wrap gap-3 pt-1">
 						<a
 							href="#contact"
+							onclick={() => trackEvent('cta_get_in_touch_click', { location: 'hero' })}
 							class="px-7 py-3.5 bg-primary text-on-primary font-semibold text-sm rounded hover:bg-text-main hover:text-bg-primary transition-all duration-200 text-center shadow-sm"
 						>
 							Get in Touch
@@ -846,12 +852,14 @@
 					<div class="flex flex-col gap-3 text-sm">
 						<a
 							href="mailto:info@stereoit.com"
+							onclick={() => trackEvent('contact_email_click')}
 							class="flex items-center gap-2.5 text-text-body hover:text-primary transition-colors duration-200"
 						>
 							<span class="text-primary font-semibold w-14">Email</span> info@stereoit.com
 						</a>
 						<a
 							href="tel:+420776763478"
+							onclick={() => trackEvent('contact_phone_click')}
 							class="flex items-center gap-2.5 text-text-body hover:text-primary transition-colors duration-200"
 						>
 							<span class="text-primary font-semibold w-14">Phone</span> +420 776 763 478

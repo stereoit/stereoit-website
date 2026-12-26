@@ -90,13 +90,13 @@ export async function onRequestPost({ request, env }: PagesFunctionContext): Pro
 		: '_No description provided._';
 
 	const slackPayload = {
-		text: `New blueprint inquiry from ${name} (${email})`,
+		text: `New contact inquiry from ${name} (${email})`,
 		blocks: [
 			{
 				type: 'header',
 				text: {
 					type: 'plain_text',
-					text: 'New Blueprint Inquiry'
+					text: 'New Contact Inquiry'
 				}
 			},
 			{

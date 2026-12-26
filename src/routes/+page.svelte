@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/environment';
 	import { onMount } from 'svelte';
 
 	// Svelte 5 state for interactive custom mouse glow
@@ -20,7 +21,7 @@
 	let activeTheme = $state('option-b');
 
 	onMount(() => {
-		// Default to Option B (Master Craftsman) as our official brand direction
+		// Default to Option B (Alabaster & Terracotta) as our official brand direction
 		const saved = localStorage.getItem('stereoit-theme') || 'option-b';
 		activeTheme = saved;
 
@@ -81,7 +82,7 @@
 			});
 
 			if (!response.ok) {
-				let message = 'Could not send your blueprints. Please try again or email info@stereoit.com.';
+				let message = 'Could not send your message. Please try again or email info@stereoit.com.';
 				try {
 					const data = await response.json();
 					if (data && typeof data.error === 'string' && data.error.trim()) {
@@ -100,19 +101,50 @@
 			formWebsite = '';
 			formSubmitted = true;
 		} catch {
-			formError = 'Network error while sending your blueprints. Please try again or email info@stereoit.com.';
+			formError = 'Network error while sending your message. Please try again or email info@stereoit.com.';
 		} finally {
 			formSubmitting = false;
 		}
 	}
+
+	const harnessStages = [
+		{
+			num: '01',
+			title: 'Specification',
+			detail: 'Intent, contracts & constraints',
+			status: 'Defined',
+			variant: 'default'
+		},
+		{
+			num: '02',
+			title: 'Context Layer',
+			detail: 'Architecture, domain & rules',
+			status: 'Curated',
+			variant: 'default'
+		},
+		{
+			num: '03',
+			title: 'Agent Harness',
+			detail: 'Controlled execution & guardrails',
+			status: 'Active',
+			variant: 'primary'
+		},
+		{
+			num: '04',
+			title: 'Verification',
+			detail: 'Automated checks & audits',
+			status: 'Verified',
+			variant: 'tertiary'
+		}
+	] as const;
 </script>
 
-<div 
+<div
 	onmousemove={handleMouseMove}
 	onmouseleave={handleMouseLeave}
 	role="none"
 	style="--x: {x}px; --y: {y}px;"
-	class="min-h-screen bg-bg-primary bg-grid-blueprint relative flex flex-col selection:bg-primary selection:text-on-primary transition-colors duration-400 font-sans"
+	class="min-h-screen bg-bg-primary bg-grid-blueprint relative flex flex-col selection:bg-primary selection:text-on-primary transition-colors duration-400 font-sans overflow-x-clip"
 >
 	<!-- Subtle Atmospheric Glows -->
 	{#if isMouseInWindow}
@@ -120,55 +152,45 @@
 		<div class="fixed inset-0 pointer-events-none z-0 radial-glow-cyan transition-opacity duration-300"></div>
 	{:else}
 		<!-- Default static ambient illumination -->
-		<div class="absolute top-[20%] left-[10%] w-[500px] h-[500px] rounded-full pointer-events-none z-0 bg-primary/3 blur-[120px]"></div>
+		<div class="absolute top-[15%] left-[10%] w-[500px] h-[500px] rounded-full pointer-events-none z-0 bg-primary/3 blur-[120px]"></div>
 		<div class="absolute bottom-[20%] right-[10%] w-[600px] h-[600px] rounded-full pointer-events-none z-0 bg-tertiary/2 blur-[140px]"></div>
 	{/if}
 
 	<!-- Header / Navigation Bar -->
-	<header class="sticky top-0 z-50 bg-bg-primary/80 backdrop-blur-md border-b border-border-grid px-6 py-5 transition-colors duration-400">
+	<header class="sticky top-0 z-50 bg-bg-primary/90 backdrop-blur-md border-b border-border-grid px-6 py-4 transition-colors duration-400">
 		<div class="max-w-7xl mx-auto flex items-center justify-between">
 			<!-- Logo -->
 			<a href="#home" class="flex items-center gap-2 group">
 				<span class="font-heading text-2xl font-bold tracking-tight text-text-main transition-colors duration-300">
 					stereo<span class="text-primary group-hover:text-tertiary transition-colors duration-300">IT</span>
 				</span>
-				<span class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse shadow-[0_0_8px_rgba(167,109,83,0.8)]"></span>
+				<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
 			</a>
 
 			<!-- Desktop Nav Links -->
-			<nav class="hidden md:flex items-center gap-8 text-[11px] font-mono tracking-widest">
-				<a 
-					href="#philosophy" 
-					class="text-text-body hover:text-text-main transition-colors duration-300 flex items-center gap-1.5"
-				>
-					<span class="text-primary text-[10px]">01//</span> PHILOSOPHY
+			<nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+				<a href="#philosophy" class="text-text-body hover:text-text-main transition-colors duration-200">
+					Philosophy
 				</a>
-				<a 
-					href="#capabilities" 
-					class="text-text-body hover:text-text-main transition-colors duration-300 flex items-center gap-1.5"
-				>
-					<span class="text-primary text-[10px]">02//</span> CAPABILITIES
+				<a href="#capabilities" class="text-text-body hover:text-text-main transition-colors duration-200">
+					Capabilities
 				</a>
-				<a 
-					href="#architecture" 
-					class="text-text-body hover:text-text-main transition-colors duration-300 flex items-center gap-1.5"
-				>
-					<span class="text-primary text-[10px]">03//</span> TRUE ARCHITECTURE
+				<a href="#architecture" class="text-text-body hover:text-text-main transition-colors duration-200">
+					Spec-Driven
 				</a>
-				<a 
-					href="/storybook" 
-					class="text-text-body hover:text-text-main transition-colors duration-300 flex items-center gap-1.5"
-				>
-					<span class="text-primary text-[10px]">04//</span> STORYBOOK
-				</a>
+				{#if dev}
+					<a href="/storybook" class="text-text-body hover:text-text-main transition-colors duration-200">
+						Storybook
+					</a>
+				{/if}
 			</nav>
 
 			<!-- Contact Button -->
-			<a 
-				href="#contact" 
-				class="px-5 py-2.5 rounded bg-primary text-on-primary text-xs font-mono tracking-widest uppercase hover:bg-text-main hover:text-bg-primary transition-all duration-300 shadow-sm"
+			<a
+				href="#contact"
+				class="px-4 py-2 rounded bg-primary text-on-primary text-sm font-medium hover:bg-text-main hover:text-bg-primary transition-all duration-200 shadow-sm"
 			>
-				Book a Session
+				Get in Touch
 			</a>
 		</div>
 	</header>
@@ -176,134 +198,100 @@
 	<!-- Main Layout Container -->
 	<main class="flex-grow z-10">
 		<!-- HERO SECTION -->
-		<section id="home" class="max-w-7xl mx-auto px-6 pt-20 pb-28 md:pt-32 md:pb-40 flex flex-col gap-12 border-b border-border-grid transition-colors duration-400">
-			<!-- Monospace Section Indicator -->
-			<div class="flex items-center gap-3 font-mono text-[10px] text-primary tracking-widest uppercase">
-				<span class="px-2 py-0.5 rounded border border-primary/20 bg-primary/5">EST. 2024 // PRAGUE</span>
-				<span>[ ARCHITECTURAL_INTEGRITY ]</span>
+		<section id="home" class="max-w-7xl mx-auto px-6 pt-12 pb-16 md:pt-18 md:pb-22 flex flex-col gap-6 border-b border-border-grid transition-colors duration-400">
+			<div class="flex flex-wrap items-center gap-3 text-xs font-medium text-primary tracking-wide">
+				<span class="px-2.5 py-1 rounded border border-primary/25 bg-primary/5 font-semibold">Est. 2010 · Prague</span>
+				<span class="text-text-body font-normal">AI Engineering Partners</span>
 			</div>
 
 			<!-- Main Heading Area -->
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-				<div class="lg:col-span-8 flex flex-col gap-8 text-left">
-					<h1 class="text-4xl sm:text-6xl lg:text-7xl font-light tracking-tight text-text-main leading-[1.08] font-serif transition-colors duration-400">
-						Architects of <br class="hidden sm:inline" />
-						<span class="text-primary italic font-medium">Enduring</span> Digital Infrastructure.
-					</h1>
-					<p class="text-lg text-text-body font-light max-w-2xl leading-relaxed transition-colors duration-400">
-						We design, build, and consult on complex technical structures that stand the test of scale. Bringing rigorous engineering principles, human cohesion, and meticulous craftsmanship to high-stakes codebases.
-					</p>
-					
-					<div class="flex flex-wrap gap-4 mt-4">
-						<a 
-							href="#contact" 
-							class="px-8 py-4 bg-primary text-on-primary font-bold text-sm tracking-wide rounded hover:bg-text-main hover:text-bg-primary transition-all duration-300 text-center shadow-md"
-						>
-							Connect with Our Craftsmen
-						</a>
-						<a 
-							href="#philosophy" 
-							class="px-8 py-4 border border-border-grid bg-bg-secondary/40 text-text-main font-semibold text-sm tracking-wide rounded hover:bg-bg-secondary/80 transition-all duration-300 text-center"
-						>
-							Our Story
-						</a>
-					</div>
-				</div>
-
-				<!-- Asymmetric Blueprint Wireframe Graphics (Architectural Draft lines) -->
-				<div class="lg:col-span-4 hidden lg:flex flex-col items-center justify-center h-80 relative border border-dashed border-border-grid rounded-xl bg-bg-secondary/10">
-					<div class="absolute inset-0 bg-grid-blueprint opacity-60"></div>
-					<div class="border border-border-grid p-6 bg-bg-secondary rounded-lg z-10 w-72 text-left shadow-sm">
-						<span class="text-[9px] font-mono text-primary block mb-1">[ SYSTEM_MODEL_A ]</span>
-						<p class="text-sm font-semibold text-text-main mb-3 font-heading">Structural Blueprint</p>
-						<div class="space-y-2">
-							<div class="h-1.5 w-full bg-border-grid rounded overflow-hidden">
-								<div class="w-4/5 h-full bg-primary"></div>
-							</div>
-							<div class="h-1.5 w-full bg-border-grid rounded overflow-hidden">
-								<div class="w-3/5 h-full bg-tertiary"></div>
-							</div>
-							<div class="h-1.5 w-full bg-border-grid rounded overflow-hidden">
-								<div class="w-1/2 h-full bg-secondary"></div>
-							</div>
-						</div>
-					</div>
-					<span class="absolute bottom-4 right-4 font-mono text-[9px] text-text-body/30 tracking-widest">SCALE 1:1</span>
-				</div>
-			</div>
-		</section>
-
-		<!-- SECTION 01: THE TRUTH & THE HOOK (FAST, GOOD, CHEAP) -->
-		<section id="philosophy" class="max-w-7xl mx-auto px-6 py-20 md:py-32 border-b border-border-grid transition-colors duration-400">
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-				<!-- Text Description -->
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
 				<div class="lg:col-span-7 flex flex-col gap-6 text-left">
-					<div class="font-mono text-[10px] text-primary tracking-widest uppercase">
-						[ 01 // THE TRUTH ]
-					</div>
-					<h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-text-main transition-colors duration-300">
-						Fast. Good. Cheap.<br />
-						<span class="text-primary italic font-serif font-light">You can only choose two.</span>
-					</h2>
-					<div class="text-text-body text-base font-light space-y-4 leading-relaxed max-w-xl">
-						<p>
-							In modern software development, everyone promises all three. But as a leader, you already know the truth: rushing leads to fragile code, and cutting corners creates structural debt that you will pay for with compounding interest later.
-						</p>
-						<p>
-							At <span class="text-text-main font-semibold">stereoIT</span>, we do not build fragile systems, and we do not rush foundations. We stand firmly for <span class="text-primary font-bold">Quality and Longevity</span>.
-						</p>
-						<p>
-							Because enduring software is not an accident of speed—it is a result of deliberate, meticulous craftsmanship. We build digital systems with the same care, planning, and rigor that master architects use to build physical monuments.
-						</p>
+					<h1 class="text-4xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-tight text-text-main leading-[1.08] transition-colors duration-400">
+						AI Engineering Built on
+						<span class="text-primary">Enduring Architecture.</span>
+					</h1>
+					<p class="text-lg text-text-body font-normal max-w-2xl leading-relaxed transition-colors duration-400">
+						AI has made writing code cheap. Designing the right context, harness, and infrastructure is what separates fragile experiments from production systems. We partner with leadership teams to deliver enterprise-grade AI engineering grounded in over 15 years of architectural rigor.
+					</p>
+
+					<div class="flex flex-wrap gap-3 pt-1">
+						<a
+							href="#contact"
+							class="px-7 py-3.5 bg-primary text-on-primary font-semibold text-sm rounded hover:bg-text-main hover:text-bg-primary transition-all duration-200 text-center shadow-sm"
+						>
+							Get in Touch
+						</a>
+						<a
+							href="#philosophy"
+							class="px-7 py-3.5 border border-border-grid bg-bg-secondary/50 text-text-main font-medium text-sm rounded hover:bg-bg-secondary transition-all duration-200 text-center"
+						>
+							How We Think
+						</a>
 					</div>
 				</div>
 
-				<!-- INFOGRAPHIC 01: THE PROJECT TRIANGLE -->
-				<div class="lg:col-span-5 flex justify-center">
-					<div class="border border-border-grid bg-card-bg rounded-xl p-8 w-full max-w-md relative overflow-hidden backdrop-blur-sm shadow-sm text-center">
-						<div class="font-mono text-[9px] text-text-body/40 absolute top-4 right-4 tracking-widest">INFOGRAPHIC_01</div>
-						<h3 class="text-sm font-semibold text-text-main font-mono tracking-wider mb-8">[ THE_COMPROMISE_MATRIX ]</h3>
-						
-						<!-- CSS Triangle Container -->
-						<div class="relative w-64 h-64 mx-auto flex items-center justify-center">
-							<!-- Infinite Grid Lines background -->
-							<div class="absolute inset-0 bg-grid-blueprint opacity-20"></div>
-
-							<!-- SVG Triangle Path -->
-							<svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 256 256">
-								<polygon points="128,40 40,190 216,190" fill="none" stroke="currentColor" class="text-border-grid" stroke-width="2" />
-								<!-- Overlap highlight -->
-								<polygon points="128,40 128,115 216,190" fill="rgba(167, 109, 83, 0.1)" stroke="none" />
-							</svg>
-
-							<!-- Vertices Labels -->
-							<div class="absolute top-2 left-1/2 -translate-x-1/2 font-mono text-[11px] text-text-main font-bold uppercase tracking-wider">
-								FAST
-							</div>
-							<div class="absolute bottom-10 left-2 font-mono text-[11px] text-text-main font-bold uppercase tracking-wider">
-								CHEAP
-							</div>
-							<div class="absolute bottom-10 right-2 font-mono text-[11px] text-text-main font-bold uppercase tracking-wider">
-								GOOD
+				<!-- Desktop AI Engineering Harness Pipeline Preview -->
+				<div class="lg:col-span-5 hidden lg:block">
+					<div class="border border-border-grid bg-card-bg rounded-xl p-6 relative overflow-hidden backdrop-blur-sm shadow-sm">
+						<div class="relative z-10">
+							<div class="flex items-center justify-between border-b border-border-grid pb-3.5 mb-5">
+								<span class="text-sm font-semibold text-text-main">
+									AI Engineering Harness
+								</span>
+								<span class="text-xs text-text-body">
+									Delivery Pipeline
+								</span>
 							</div>
 
-							<!-- Intersection Highlights -->
-							<!-- Fast & Cheap Overlap -->
-							<div class="absolute top-36 left-12 w-20 text-center font-sans">
-								<span class="text-[9px] font-mono text-text-body/60 uppercase block">FAST + CHEAP</span>
-								<span class="text-[10px] text-zinc-500 font-semibold block leading-tight">Fragile Debt</span>
+							<div class="relative flex flex-col gap-3">
+								{#each harnessStages as stage, idx}
+									<div class="relative flex items-stretch gap-3.5">
+										<div class="flex flex-col items-center shrink-0">
+											<div
+												class="w-9 h-9 rounded flex items-center justify-center font-mono text-xs font-semibold border {stage.variant === 'primary'
+													? 'bg-primary text-on-primary border-primary'
+													: stage.variant === 'tertiary'
+														? 'bg-tertiary-container text-on-tertiary-container border-tertiary/40'
+														: 'bg-primary-container text-on-primary-container border-primary/30'}"
+											>
+												{stage.num}
+											</div>
+											{#if idx < harnessStages.length - 1}
+												<div class="w-px flex-grow bg-border-grid mt-1.5 -mb-1.5"></div>
+											{/if}
+										</div>
+
+										<div
+											class="flex-1 rounded-lg border px-4 py-3 flex items-center justify-between gap-3 {stage.variant === 'primary'
+												? 'bg-primary-container/60 border-primary/50'
+												: 'bg-bg-primary/70 border-border-grid'}"
+										>
+											<div class="text-left">
+												<div class="text-sm font-semibold text-text-main">
+													{stage.title}
+												</div>
+												<p class="text-xs text-text-body mt-0.5">
+													{stage.detail}
+												</p>
+											</div>
+											<span
+												class="text-xs font-medium px-2.5 py-0.5 rounded border shrink-0 {stage.variant === 'primary'
+													? 'bg-primary text-on-primary border-primary'
+													: stage.variant === 'tertiary'
+														? 'bg-tertiary-container text-on-tertiary-container border-tertiary/30'
+														: 'bg-bg-secondary text-primary border-border-grid'}"
+											>
+												{stage.status}
+											</span>
+										</div>
+									</div>
+								{/each}
 							</div>
 
-							<!-- Good & Cheap Overlap -->
-							<div class="absolute top-36 right-12 w-20 text-center font-sans">
-								<span class="text-[9px] font-mono text-text-body/60 uppercase block">GOOD + CHEAP</span>
-								<span class="text-[10px] text-zinc-400 font-bold block leading-tight">The Myth</span>
-							</div>
-
-							<!-- stereoIT Path Overlap -->
-							<div class="absolute top-16 left-1/2 -translate-x-1/2 w-32 text-center p-2 rounded bg-primary/10 border border-primary/20 z-10">
-								<span class="text-[9px] font-mono text-primary font-bold uppercase tracking-widest block">FAST + GOOD</span>
-								<span class="text-xs text-primary font-bold block leading-none mt-1">stereoIT Quality</span>
+							<div class="mt-5 pt-3.5 border-t border-border-grid flex items-center justify-between text-xs text-text-body">
+								<span>Est. 2010 · Prague</span>
+								<span>Deterministic guardrails</span>
 							</div>
 						</div>
 					</div>
@@ -311,211 +299,529 @@
 			</div>
 		</section>
 
-		<!-- SECTION 02: THE CORE DUAL-MASTERY (WHAT WE DO) -->
-		<section id="capabilities" class="max-w-7xl mx-auto px-6 py-20 md:py-32 border-b border-border-grid transition-colors duration-400">
-			<!-- Section header -->
-			<div class="flex flex-col gap-4 mb-16 text-left">
-				<div class="font-mono text-[10px] text-primary tracking-widest uppercase">
-					[ 02 // CAPABILITIES ]
+		<!-- SECTION 01: THE AI PARADOX (FAST, GOOD, CHEAP) -->
+		<section id="philosophy" class="max-w-7xl mx-auto px-6 py-14 md:py-20 border-b border-border-grid transition-colors duration-400">
+			<div class="flex flex-col gap-8">
+				<!-- Editorial Intro -->
+				<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+					<div class="lg:col-span-6 flex flex-col gap-3 text-left">
+						<div class="text-xs font-semibold text-primary uppercase tracking-wider">
+							01 · The AI Paradox
+						</div>
+						<h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-text-main leading-[1.15] transition-colors duration-300">
+							Fast. Good. Cheap.<br />
+							<span class="text-primary font-semibold">You can only choose two.</span>
+						</h2>
+					</div>
+					<div class="lg:col-span-6 text-text-body text-base space-y-3 leading-relaxed text-left">
+						<p>
+							AI finally makes generating code fast and cheap. Without architectural discipline, however, it simply accelerates fragile debt—systems that look complete in a demo and collapse under enterprise governance, scale, or change.
+						</p>
+						<p>
+							At <span class="text-text-main font-semibold">stereoIT</span>, we reject hype-driven shortcuts. We combine AI velocity with rigorous engineering so leadership teams get <span class="text-primary font-semibold">Speed and Quality</span>—software engineered to withstand audits, growth, and long-term ownership.
+						</p>
+					</div>
 				</div>
-				<h2 class="text-3xl sm:text-5xl font-light tracking-tight text-text-main font-serif transition-colors duration-400">
-					We Restore. We Create. <span class="text-primary italic font-medium">We Build to Last.</span>
+
+				<!-- The AI Paradox Matrix (Enlarged Desktop Layout) -->
+				<div class="border border-border-grid bg-card-bg rounded-xl p-6 sm:p-8 lg:p-10 relative overflow-hidden backdrop-blur-sm shadow-sm">
+					<div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-border-grid">
+						<h3 class="text-base font-semibold text-text-main">
+							The AI Paradox Matrix
+						</h3>
+						<span class="text-xs text-text-body">
+							Delivery Tradeoff Geometry
+						</span>
+					</div>
+
+					<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+						<!-- Large Equilateral Triangle SVG -->
+						<div class="lg:col-span-7 flex justify-center items-center py-1">
+							<svg
+								aria-label="The AI Paradox Matrix equilateral triangle comparing Fast, Cheap, and Good"
+								class="w-full max-w-[500px] h-auto"
+								role="img"
+								viewBox="0 0 520 420"
+							>
+								<circle
+									cx="260"
+									cy="240"
+									r="165"
+									fill="none"
+									stroke="var(--token-color-border-grid)"
+									stroke-dasharray="5 5"
+									stroke-width="1.25"
+								/>
+								<polygon
+									points="260,55 85,358 435,358"
+									fill="var(--token-color-bg-primary)"
+									fill-opacity="0.65"
+									stroke="var(--token-color-border-grid)"
+									stroke-width="1.75"
+								/>
+								<polygon
+									points="260,55 435,358 315,290 260,155"
+									fill="var(--token-color-primary)"
+									fill-opacity="0.16"
+								/>
+								<line
+									x1="260"
+									y1="55"
+									x2="435"
+									y2="358"
+									stroke="var(--token-color-primary)"
+									stroke-width="4.5"
+									stroke-linecap="round"
+								/>
+								<circle cx="260" cy="55" r="7" fill="var(--token-color-primary)" />
+								<circle cx="85" cy="358" r="7" fill="var(--token-color-text-body)" />
+								<circle cx="435" cy="358" r="7" fill="var(--token-color-primary)" />
+
+								<text
+									x="260"
+									y="30"
+									text-anchor="middle"
+									fill="var(--token-color-text-main)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="14"
+									font-weight="700"
+									letter-spacing="1.5"
+								>FAST</text>
+								<text
+									x="78"
+									y="392"
+									text-anchor="middle"
+									fill="var(--token-color-text-main)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="14"
+									font-weight="700"
+									letter-spacing="1.5"
+								>CHEAP</text>
+								<text
+									x="442"
+									y="392"
+									text-anchor="middle"
+									fill="var(--token-color-primary)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="14"
+									font-weight="700"
+									letter-spacing="1.5"
+								>GOOD</text>
+
+								<text
+									x="375"
+									y="185"
+									text-anchor="start"
+									fill="var(--token-color-primary)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="600"
+									letter-spacing="0.5"
+									transform="rotate(60 375 185)"
+								>stereoIT path</text>
+
+								<text
+									x="245"
+									y="264"
+									text-anchor="middle"
+									fill="var(--token-color-text-body)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="500"
+								>Constraint</text>
+								<text
+									x="245"
+									y="282"
+									text-anchor="middle"
+									fill="var(--token-color-text-body)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="500"
+								>boundary</text>
+							</svg>
+						</div>
+
+						<!-- Readable Callout Cards -->
+						<div class="lg:col-span-5 flex flex-col gap-4 text-left">
+							<div class="p-5 rounded-lg bg-primary-container/70 border border-primary/50 shadow-sm">
+								<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+									<span class="text-xs font-semibold text-primary uppercase tracking-wider">
+										Fast + Good
+									</span>
+									<span class="px-2 py-0.5 rounded bg-primary text-on-primary text-xs font-medium">
+										stereoIT Standard
+									</span>
+								</div>
+								<h4 class="text-lg font-bold text-text-main mb-1">
+									Curated AI Engineering
+								</h4>
+								<p class="text-sm text-text-body leading-relaxed">
+									Spec-driven delivery uniting senior architectural judgment with deterministic AI harnesses and verification.
+								</p>
+							</div>
+
+							<div class="p-5 rounded-lg bg-bg-primary/70 border border-border-grid">
+								<div class="text-xs font-semibold text-red-500 uppercase tracking-wider mb-1.5">
+									Fast + Cheap
+								</div>
+								<h4 class="text-base font-bold text-text-main mb-1">
+									Vibe-Coded Debt
+								</h4>
+								<p class="text-sm text-text-body leading-relaxed">
+									Unstructured AI output creates convincing prototypes that fracture under security, compliance, and scale.
+								</p>
+							</div>
+
+							<div class="p-5 rounded-lg bg-bg-primary/70 border border-border-grid">
+								<div class="text-xs font-semibold text-text-body uppercase tracking-wider mb-1.5">
+									Good + Cheap
+								</div>
+								<h4 class="text-base font-bold text-text-main mb-1">
+									The Myth
+								</h4>
+								<p class="text-sm text-text-body leading-relaxed">
+									Enterprise-grade reliability always requires deliberate design, context curation, and experienced oversight.
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- SECTION 02: CAPABILITIES (GREENFIELD & BROWNFIELD) -->
+		<section id="capabilities" class="max-w-7xl mx-auto px-6 py-14 md:py-20 border-b border-border-grid transition-colors duration-400">
+			<div class="flex flex-col gap-3 mb-10 text-left">
+				<div class="text-xs font-semibold text-primary uppercase tracking-wider">
+					02 · Capabilities
+				</div>
+				<h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-text-main transition-colors duration-400">
+					Greenfield Foundations. <span class="text-primary">Brownfield Modernization.</span>
 				</h2>
-				<p class="text-text-body max-w-2xl text-base font-light transition-colors duration-400 leading-relaxed">
-					Whether you need to carefully restore a historic system or lay the first brick on pristine land, we bring the elite expertise required to build structures that endure.
+				<p class="text-text-body max-w-2xl text-base leading-relaxed transition-colors duration-400">
+					Whether you are launching an AI-native platform from zero or integrating AI safely into mission-critical legacy estates, we establish the architecture, context, and infrastructure required for predictable delivery.
 				</p>
 			</div>
 
-			<!-- Grid layouts -->
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-10 text-left">
-				
-				<!-- Greenfield Architecture Panel -->
-				<div class="group border border-border-grid bg-card-bg rounded-xl p-8 relative overflow-hidden backdrop-blur-sm hover:border-primary/40 hover:bg-bg-secondary/40 transition-all duration-300 flex flex-col justify-between min-h-[360px]">
-					<div class="absolute inset-0 bg-gradient-to-tr from-primary/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
-					
+			<!-- 2-Card Grid -->
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+				<div class="group border border-border-grid bg-card-bg rounded-xl p-7 lg:p-8 relative overflow-hidden backdrop-blur-sm hover:border-primary/40 hover:bg-bg-secondary/40 transition-all duration-300 flex flex-col justify-between min-h-[300px]">
 					<div>
-						<div class="flex items-center justify-between mb-8">
-							<span class="font-mono text-xs text-primary font-semibold tracking-widest">[ CORE_CREATE ]</span>
-							<span class="font-mono text-xl font-bold text-text-body/20 group-hover:text-primary/30 transition-colors duration-300">//01</span>
+						<div class="flex items-center justify-between mb-5">
+							<span class="text-xs font-semibold text-primary uppercase tracking-wider">Greenfield</span>
+							<span class="font-mono text-sm font-semibold text-text-body/50">01</span>
 						</div>
-						<h3 class="text-2xl font-bold text-text-main mb-4 group-hover:text-primary transition-colors duration-300">
-							Greenfield Architecture
+						<h3 class="text-2xl font-bold text-text-main mb-3 group-hover:text-primary transition-colors duration-200">
+							Greenfield AI-Native Systems
 						</h3>
-						<p class="text-text-body leading-relaxed text-sm font-light transition-colors duration-400">
-							Starting a new, high-stakes system is a rare opportunity to do it right. We design clean, modular, and pristine digital architectures. We plan for your 10-year growth on day one, ensuring your software is adaptable, secure, and ready to scale without structural cracking.
+						<p class="text-text-body leading-relaxed text-base">
+							Launching a new product or enterprise capability is a rare chance to build it right for the AI era. We architect clean, spec-driven systems with structured context layers, agentic workflows, and cloud infrastructure engineered for governance, security, and long-term scale from day one.
 						</p>
 					</div>
 
-					<!-- Svelte Tags block -->
-					<div class="mt-8 flex flex-wrap gap-2 text-[9px] font-mono text-text-body">
-						<span class="px-2 py-0.5 border border-border-grid bg-bg-secondary/50 rounded">DOMAIN_DRIVEN_DDD</span>
-						<span class="px-2 py-0.5 border border-border-grid bg-bg-secondary/50 rounded">MICROSERVICES</span>
-						<span class="px-2 py-0.5 border border-border-grid bg-bg-secondary/50 rounded">HIGH_THROUGHPUT_APIS</span>
+					<div class="mt-6 flex flex-wrap gap-2 text-xs text-text-body">
+						<span class="px-2.5 py-1 border border-border-grid bg-bg-secondary/60 rounded">Spec-driven design</span>
+						<span class="px-2.5 py-1 border border-border-grid bg-bg-secondary/60 rounded">Agent harnesses</span>
+						<span class="px-2.5 py-1 border border-border-grid bg-bg-secondary/60 rounded">AI infrastructure</span>
 					</div>
 				</div>
 
-				<!-- Legacy Restoration Panel -->
-				<div class="group border border-border-grid bg-card-bg rounded-xl p-8 relative overflow-hidden backdrop-blur-sm hover:border-primary/40 hover:bg-bg-secondary/40 transition-all duration-300 flex flex-col justify-between min-h-[360px]">
-					<div class="absolute inset-0 bg-gradient-to-tr from-primary/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
-					
+				<div class="group border border-border-grid bg-card-bg rounded-xl p-7 lg:p-8 relative overflow-hidden backdrop-blur-sm hover:border-primary/40 hover:bg-bg-secondary/40 transition-all duration-300 flex flex-col justify-between min-h-[300px]">
 					<div>
-						<div class="flex items-center justify-between mb-8">
-							<span class="font-mono text-xs text-primary font-semibold tracking-widest">[ CORE_RESTORE ]</span>
-							<span class="font-mono text-xl font-bold text-text-body/20 group-hover:text-primary/30 transition-colors duration-300">//02</span>
+						<div class="flex items-center justify-between mb-5">
+							<span class="text-xs font-semibold text-primary uppercase tracking-wider">Brownfield</span>
+							<span class="font-mono text-sm font-semibold text-text-body/50">02</span>
 						</div>
-						<h3 class="text-2xl font-bold text-text-main mb-4 group-hover:text-primary transition-colors duration-300">
-							Legacy Restoration
+						<h3 class="text-2xl font-bold text-text-main mb-3 group-hover:text-primary transition-colors duration-200">
+							Brownfield Modernization &amp; AI Integration
 						</h3>
-						<p class="text-text-body leading-relaxed text-sm font-light transition-colors duration-400">
-							Some of the most valuable software systems are like historical castles—beautiful and critical to your business, but heavy and fragile to change. We carefully restore, refactor, and stabilize legacy systems without halting your active business operations, turning monoliths into modular assets.
+						<p class="text-text-body leading-relaxed text-base">
+							Most enterprise value lives inside established systems that cannot afford disruption. We turn complex existing codebases into AI-ready assets—curating domain context, establishing automated evals and guardrails, and introducing AI workflows safely with zero operational downtime.
 						</p>
 					</div>
 
-					<!-- Svelte Tags block -->
-					<div class="mt-8 flex flex-wrap gap-2 text-[9px] font-mono text-text-body">
-						<span class="px-2 py-0.5 border border-border-grid bg-bg-secondary/50 rounded">STRANGLER_FIG</span>
-						<span class="px-2 py-0.5 border border-border-grid bg-bg-secondary/50 rounded">TEST_INJECTION</span>
-						<span class="px-2 py-0.5 border border-border-grid bg-bg-secondary/50 rounded">ZERO_DOWNTIME_EVOLUTION</span>
+					<div class="mt-6 flex flex-wrap gap-2 text-xs text-text-body">
+						<span class="px-2.5 py-1 border border-border-grid bg-bg-secondary/60 rounded">Context layers</span>
+						<span class="px-2.5 py-1 border border-border-grid bg-bg-secondary/60 rounded">Evals &amp; guardrails</span>
+						<span class="px-2.5 py-1 border border-border-grid bg-bg-secondary/60 rounded">Zero-downtime evolution</span>
 					</div>
 				</div>
-
 			</div>
 		</section>
 
-		<!-- SECTION 03: TRUE ARCHITECTURE (UNCLE BOB QUOTE & 4 PILLARS) -->
-		<section id="architecture" class="max-w-7xl mx-auto px-6 py-20 md:py-32 border-b border-border-grid transition-colors duration-400">
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-				
-				<!-- INFOGRAPHIC 02: 4 PILLARS FLOORPLAN -->
-				<div class="lg:col-span-5 order-2 lg:order-1 flex justify-center">
-					<div class="border border-border-grid bg-card-bg rounded-xl p-8 w-full max-w-md relative overflow-hidden backdrop-blur-sm shadow-sm text-left">
-						<div class="font-mono text-[9px] text-text-body/40 absolute top-4 right-4 tracking-widest">INFOGRAPHIC_02</div>
-						<h3 class="text-xs font-semibold text-text-main font-mono tracking-wider mb-8">[ THE_PILLARS_FLOORPLAN ]</h3>
+		<!-- SECTION 03: SPEC-DRIVEN DEVELOPMENT & 4-PILLAR FLOORPLAN -->
+		<section id="architecture" class="max-w-7xl mx-auto px-6 py-14 md:py-20 border-b border-border-grid transition-colors duration-400">
+			<div class="flex flex-col gap-10">
+				<!-- Top Editorial + Quote Split -->
+				<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start text-left">
+					<div class="lg:col-span-6 flex flex-col gap-4">
+						<div class="text-xs font-semibold text-primary uppercase tracking-wider">
+							03 · Spec-Driven Development
+						</div>
+						<h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-text-main leading-[1.15]">
+							Implementation Is Cheap.<br />
+							<span class="text-primary">Specification Is the Craft.</span>
+						</h2>
+						<div class="border-l-4 border-primary pl-5 py-1 mt-1">
+							<blockquote class="text-lg sm:text-xl italic font-serif text-text-main leading-relaxed">
+								"The goal of software architecture is to minimize the human effort required to build and maintain the required system."
+							</blockquote>
+							<cite class="text-xs text-primary font-medium not-italic block mt-2">— Robert C. Martin, Clean Architecture</cite>
+						</div>
+					</div>
 
-						<!-- Asymmetrical 2x2 grid representing the floorplan rooms -->
-						<div class="grid grid-cols-2 gap-4 relative">
-							<!-- Room 1: Code -->
-							<div class="border border-border-grid p-4 rounded bg-bg-primary/20 flex flex-col justify-between h-28 relative">
-								<span class="font-mono text-[9px] text-primary">ROOM 01 //</span>
-								<h4 class="text-xs font-bold text-text-main font-heading uppercase leading-tight">Code Quality</h4>
-							</div>
-							
-							<!-- Room 2: People -->
-							<div class="border border-border-grid p-4 rounded bg-bg-primary/20 flex flex-col justify-between h-28 relative">
-								<span class="font-mono text-[9px] text-primary">ROOM 02 //</span>
-								<h4 class="text-xs font-bold text-text-main font-heading uppercase leading-tight">People Dynamics</h4>
-							</div>
-							
-							<!-- Room 3: Org -->
-							<div class="border border-border-grid p-4 rounded bg-bg-primary/20 flex flex-col justify-between h-28 relative">
-								<span class="font-mono text-[9px] text-primary">ROOM 03 //</span>
-								<h4 class="text-xs font-bold text-text-main font-heading uppercase leading-tight">Organization</h4>
-							</div>
-							
-							<!-- Room 4: Prioritization -->
-							<div class="border border-border-grid p-4 rounded bg-bg-primary/20 flex flex-col justify-between h-28 relative">
-								<span class="font-mono text-[9px] text-primary">ROOM 04 //</span>
-								<h4 class="text-xs font-bold text-text-main font-heading uppercase leading-tight">Prioritization</h4>
+					<div class="lg:col-span-6 text-text-body text-base space-y-4 leading-relaxed lg:pt-6">
+						<p>
+							If you know how to build the harness, generating implementation code is no longer the bottleneck. <span class="text-text-main font-semibold">Design and specification are now the core ingredient</span>—defining intent, boundaries, invariants, and verification criteria with clarity before agents execute.
+						</p>
+						<p>
+							Vibe coding will take an initiative only so far before entropy takes over. Curated, spec-driven AI engineering delivers production results—and keeps delivering quarter after quarter without accumulating unmanageable complexity.
+						</p>
+						<p>
+							That discipline stands directly on top of our software engineering experience since <span class="text-text-main font-semibold">2010</span>—combining proven distributed systems design, clean architecture, and domain modeling with modern AI tooling.
+						</p>
+					</div>
+				</div>
+
+				<!-- Spec-Driven Architecture Floorplan -->
+				<div class="border border-border-grid bg-card-bg rounded-xl p-6 sm:p-8 lg:p-10 relative overflow-hidden backdrop-blur-sm shadow-sm text-left">
+					<div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-8 border-b border-border-grid">
+						<h3 class="text-base font-semibold text-text-main">
+							Spec-Driven Architecture
+						</h3>
+						<span class="text-xs text-text-body">
+							Four Core Pillars
+						</span>
+					</div>
+
+					<div class="relative max-w-5xl mx-auto">
+						<div class="grid grid-cols-1 md:grid-cols-2 border border-border-grid rounded-lg overflow-hidden bg-bg-primary/65">
+							<!-- Room 01 -->
+							<div class="min-h-[156px] lg:min-h-[172px] p-7 lg:p-8 md:pr-16 lg:pr-20 border-b border-border-grid md:border-r flex flex-col justify-between">
+								<div class="flex items-center justify-between gap-2 mb-4">
+									<span class="font-mono text-xs text-primary font-semibold">01</span>
+									<span class="text-xs text-text-body">Intent</span>
+								</div>
+								<div>
+									<h4 class="text-xl font-bold text-text-main leading-tight mb-1.5">
+										Specification &amp; Design
+									</h4>
+									<p class="text-sm text-text-body leading-relaxed max-w-xs">
+										Clear contracts, domain boundaries, and acceptance criteria before a single line is generated.
+									</p>
+								</div>
 							</div>
 
-							<!-- Central intersection highlighted in Terracotta -->
-							<div class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-primary border-2 border-on-primary flex items-center justify-center shadow-lg text-center p-1 z-10 animate-pulse">
-								<span class="font-mono text-[8px] font-bold text-on-primary uppercase leading-tight">DURABLE SYSTEM</span>
+							<!-- Room 02 -->
+							<div class="min-h-[156px] lg:min-h-[172px] p-7 lg:p-8 md:pl-16 lg:pl-20 border-b border-border-grid flex flex-col justify-between">
+								<div class="flex items-center justify-between gap-2 mb-4">
+									<span class="font-mono text-xs text-primary font-semibold">02</span>
+									<span class="text-xs text-text-body">System</span>
+								</div>
+								<div>
+									<h4 class="text-xl font-bold text-text-main leading-tight mb-1.5">
+										Context &amp; Harness
+									</h4>
+									<p class="text-sm text-text-body leading-relaxed max-w-xs">
+										Structured repository rules, architectural memory, tool integrations, and execution harnesses.
+									</p>
+								</div>
 							</div>
+
+							<!-- Room 03 -->
+							<div class="min-h-[156px] lg:min-h-[172px] p-7 lg:p-8 md:pr-16 lg:pr-20 border-b md:border-b-0 md:border-r border-border-grid flex flex-col justify-between">
+								<div class="flex items-center justify-between gap-2 mb-4">
+									<span class="font-mono text-xs text-primary font-semibold">03</span>
+									<span class="text-xs text-text-body">Control</span>
+								</div>
+								<div>
+									<h4 class="text-xl font-bold text-text-main leading-tight mb-1.5">
+										Verification &amp; Evals
+									</h4>
+									<p class="text-sm text-text-body leading-relaxed max-w-xs">
+										Automated checks, regression suites, and enterprise guardrails that keep quality deterministic.
+									</p>
+								</div>
+							</div>
+
+							<!-- Room 04 -->
+							<div class="min-h-[156px] lg:min-h-[172px] p-7 lg:p-8 md:pl-16 lg:pl-20 flex flex-col justify-between">
+								<div class="flex items-center justify-between gap-2 mb-4">
+									<span class="font-mono text-xs text-primary font-semibold">04</span>
+									<span class="text-xs text-text-body">Heritage</span>
+								</div>
+								<div>
+									<h4 class="text-xl font-bold text-text-main leading-tight mb-1.5">
+										Engineering Foundations
+									</h4>
+									<p class="text-sm text-text-body leading-relaxed max-w-xs">
+										Over 15 years of production software architecture and systems stewardship since 2010.
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<!-- Prominent Central Seal (Desktop) -->
+						<div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[108px] h-[108px] rounded-full bg-primary border-4 border-bg-primary items-center justify-center shadow-md text-center p-2 z-10">
+							<span class="text-xs font-bold text-on-primary uppercase tracking-wide leading-tight">
+								Durable<br />System
+							</span>
+						</div>
+
+						<!-- Mobile Seal Indicator -->
+						<div class="flex md:hidden justify-center mt-4">
+							<span class="px-4 py-1.5 rounded-full bg-primary text-on-primary text-xs font-semibold uppercase tracking-wide">
+								Durable System
+							</span>
 						</div>
 					</div>
 				</div>
-
-				<!-- Description Copy & Quote -->
-				<div class="lg:col-span-7 order-1 lg:order-2 flex flex-col gap-8 text-left">
-					<div class="font-mono text-[10px] text-primary tracking-widest uppercase">
-						[ 03 // PHILOSOPHY ]
-					</div>
-					
-					<!-- Quote callout -->
-					<div class="border-l-4 border-primary pl-6 py-2">
-						<blockquote class="text-xl sm:text-2xl italic font-serif text-text-main font-light leading-relaxed">
-							"The goal of software architecture is to minimize the human effort required to build and maintain the required system."
-						</blockquote>
-						<cite class="text-xs font-mono text-primary tracking-widest uppercase block mt-3">— Robert C. Martin, Clean Architecture</cite>
-					</div>
-
-					<h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-text-main font-heading mt-4 transition-colors">
-						True Architecture is a Balance.
-					</h3>
-
-					<p class="text-text-body text-base font-light leading-relaxed max-w-xl">
-						Many view software architecture purely as a technical blueprint of code and databases. We know it is much wider. True architecture is the active synchronization of four pillars: <span class="text-text-main font-semibold">Code, People, Organization, and Prioritization.</span>
-					</p>
-					<p class="text-text-body text-base font-light leading-relaxed max-w-xl">
-						Our mission as craftsmen is to design structures that maintain a healthy balance. We help you maximize delivery today, while ensuring that debugging, spelunking, and technical debt never compound into an organizational tax that freezes your progress tomorrow. We do not just organize your files; we organize your capability to scale.
-					</p>
-				</div>
-
 			</div>
 		</section>
 
-		<!-- SECTION 04: HUMAN CHEMISTRY (COHESIVE TEAMS & LIFECYCLE GRAPH) -->
-		<section class="max-w-7xl mx-auto px-6 py-20 md:py-32 border-b border-border-grid transition-colors duration-400">
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-				<!-- Text Description -->
-				<div class="lg:col-span-7 flex flex-col gap-6 text-left">
-					<div class="font-mono text-[10px] text-primary tracking-widest uppercase">
-						[ 04 // TEAM CHEMISTRY ]
+		<!-- SECTION 04: SENIOR LEVERAGE & LIFECYCLE ROI -->
+		<section class="max-w-7xl mx-auto px-6 py-14 md:py-20 border-b border-border-grid transition-colors duration-400">
+			<div class="flex flex-col gap-8">
+				<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end text-left">
+					<div class="lg:col-span-6 flex flex-col gap-3">
+						<div class="text-xs font-semibold text-primary uppercase tracking-wider">
+							04 · Senior Leverage &amp; ROI
+						</div>
+						<h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-text-main leading-[1.15]">
+							Output Without <span class="text-primary">Organizational Bloat.</span>
+						</h2>
 					</div>
-					<h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-text-main transition-colors duration-300 font-heading">
-						Cohesive Teams > Solo Geniuses
-					</h2>
-					<div class="text-text-body text-base font-light space-y-4 leading-relaxed max-w-xl">
+					<div class="lg:col-span-6 text-text-body text-base space-y-3 leading-relaxed">
 						<p>
-							A house is not built by a collection of isolated specialists who do not talk to each other. It is built by a synchronized guild.
+							The economics of software delivery have fundamentally shifted. One senior AI-native engineer equipped with clear specifications, curated context, and automated verification now routinely outperforms traditional multi-person teams—with sharper accountability, faster decisions, and a fraction of the coordination overhead.
 						</p>
 						<p>
-							We believe that a synchronized, battle-tested team will always outperform a disjointed group of solo engineers, no matter how skilled the individuals. Building high-performing chemistry takes years. We bring you that collective force and proven cooperation on day one.
+							For executives and enterprise partners, that means lower execution risk and compounding return on investment: predictable delivery costs that stay linear as your system matures, rather than stalling under runaway rework.
 						</p>
-						<p class="font-semibold text-text-main mt-4">
-							Our Human Principles:
-						</p>
-						<ul class="space-y-3 font-light text-sm pl-4 list-disc border-l-2 border-primary/30">
-							<li><strong class="text-text-main">Servant Leadership:</strong> We do not just write blueprints and walk away. We serve your goals, work shoulder-to-shoulder with your organization, and mentor your internal talent so they can become highly autonomous.</li>
-							<li><strong class="text-text-main">Psychological Safety:</strong> We create calm, orderly, and supportive environments. When engineers feel safe and supported, they produce their most rigorous, zero-error work.</li>
-						</ul>
 					</div>
 				</div>
 
-				<!-- INFOGRAPHIC 03: SOFTWARE LIFECYCLE COST GRAPH -->
-				<div class="lg:col-span-5 flex justify-center">
-					<div class="border border-border-grid bg-card-bg rounded-xl p-8 w-full max-w-md relative overflow-hidden backdrop-blur-sm shadow-sm text-center">
-						<div class="font-mono text-[9px] text-text-body/40 absolute top-4 right-4 tracking-widest">INFOGRAPHIC_03</div>
-						<h3 class="text-xs font-semibold text-text-main font-mono tracking-wider mb-8">[ SOFTWARE_LIFECYCLE_ROI ]</h3>
+				<!-- Lifecycle ROI Chart -->
+				<div class="border border-border-grid bg-card-bg rounded-xl p-6 sm:p-8 lg:p-10 relative overflow-hidden backdrop-blur-sm shadow-sm">
+					<div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-border-grid">
+						<h3 class="text-base font-semibold text-text-main">
+							Lifecycle Cost &amp; Effort Trajectory
+						</h3>
+						<span class="text-xs text-text-body">
+							Unstructured AI vs. Curated Engineering
+						</span>
+					</div>
 
-						<!-- Coordinate Line Graph in CSS -->
-						<div class="relative w-full h-56 border-l border-b border-border-grid font-mono text-[9px] text-text-body/50">
-							<!-- Graph background grid -->
-							<div class="absolute inset-0 bg-grid-blueprint opacity-10"></div>
+					<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+						<div class="lg:col-span-8">
+							<svg
+								aria-label="Lifecycle cost chart comparing Vibe Coding against Curated Spec-Driven Engineering"
+								class="w-full h-[250px] sm:h-[300px]"
+								role="img"
+								viewBox="0 0 680 340"
+							>
+								<line x1="70" y1="50" x2="640" y2="50" stroke="var(--token-color-border-grid)" stroke-dasharray="5 5" stroke-width="1" />
+								<line x1="70" y1="110" x2="640" y2="110" stroke="var(--token-color-border-grid)" stroke-dasharray="5 5" stroke-width="1" />
+								<line x1="70" y1="170" x2="640" y2="170" stroke="var(--token-color-border-grid)" stroke-dasharray="5 5" stroke-width="1" />
+								<line x1="70" y1="230" x2="640" y2="230" stroke="var(--token-color-border-grid)" stroke-dasharray="5 5" stroke-width="1" />
 
-							<!-- Axis labels -->
-							<span class="absolute bottom-2 right-2 uppercase tracking-widest font-bold">Time</span>
-							<span class="absolute top-2 left-2 uppercase tracking-widest font-bold rotate-90 origin-left -translate-y-full ml-1">Cost</span>
+								<line x1="70" y1="30" x2="70" y2="290" stroke="var(--token-color-text-main)" stroke-width="1.5" />
+								<line x1="70" y1="290" x2="640" y2="290" stroke="var(--token-color-text-main)" stroke-width="1.5" />
 
-							<!-- Graph curves -->
-							<svg class="absolute inset-0 w-full h-full" viewBox="0 0 256 160">
-								<!-- Hasty Path (Exponential Curve) -->
-								<path d="M 0,140 Q 150,135 240,20" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 4" />
-								
-								<!-- stereoIT Path (Predictable Flat Line) -->
-								<path d="M 0,110 L 256,105" fill="none" stroke="var(--token-color-primary)" stroke-width="3" />
+								<text
+									x="24"
+									y="160"
+									text-anchor="middle"
+									transform="rotate(-90 24 160)"
+									fill="var(--token-color-text-main)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="600"
+								>Total Cost / Effort</text>
+
+								<text
+									x="355"
+									y="326"
+									text-anchor="middle"
+									fill="var(--token-color-text-main)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="600"
+								>System Lifecycle / Time</text>
+
+								<path
+									d="M 70 260 C 220 255, 390 215, 615 48 L 615 204 C 420 212, 220 220, 70 225 Z"
+									fill="var(--token-color-primary)"
+									fill-opacity="0.06"
+								/>
+
+								<path
+									d="M 70 260 C 220 255, 390 215, 615 48"
+									fill="none"
+									stroke="#e11d48"
+									stroke-width="2.75"
+									stroke-dasharray="7 5"
+								/>
+								<circle cx="615" cy="48" r="6" fill="#e11d48" />
+
+								<path
+									d="M 70 225 C 220 220, 420 212, 615 204"
+									fill="none"
+									stroke="var(--token-color-primary)"
+									stroke-width="3.5"
+									stroke-linecap="round"
+								/>
+								<circle cx="615" cy="204" r="6" fill="var(--token-color-primary)" />
+
+								<text
+									x="82"
+									y="214"
+									fill="var(--token-color-primary)"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="600"
+								>Spec &amp; harness setup</text>
+								<text
+									x="82"
+									y="278"
+									fill="#e11d48"
+									font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+									font-size="12"
+									font-weight="600"
+								>Fast initial demo</text>
 							</svg>
+						</div>
 
-							<!-- Legend / Overlay labels -->
-							<div class="absolute top-6 right-2 text-right">
-								<span class="text-[8px] font-bold text-red-500 uppercase tracking-wide block">Hasty Path (No Architecture)</span>
-								<span class="text-[7px] text-text-body/55 block">Compounding tax freezes progress</span>
+						<!-- Non-overlapping Callout Cards -->
+						<div class="lg:col-span-4 flex flex-col gap-4 text-left">
+							<div class="p-5 rounded-lg bg-red-500/8 border border-red-500/35">
+								<div class="flex items-center gap-2 mb-1.5">
+									<span class="w-4 border-t-2 border-dashed border-red-500 inline-block"></span>
+									<span class="text-xs font-semibold text-red-500 uppercase tracking-wider">
+										Unstructured AI
+									</span>
+								</div>
+								<h4 class="text-base font-bold text-text-main mb-1">
+									Vibe Coding (Unstructured AI)
+								</h4>
+								<p class="text-sm text-text-body leading-relaxed">
+									Fast first impression followed by compounding rework, fragile regressions, and architectural drag.
+								</p>
 							</div>
 
-							<div class="absolute bottom-16 right-2 text-right">
-								<span class="text-[8px] font-bold text-primary uppercase tracking-widest block">stereoIT Crafted Path</span>
-								<span class="text-[7px] text-text-body/55 block">Linear effort, predictable scale</span>
+							<div class="p-5 rounded-lg bg-primary-container/70 border border-primary/50">
+								<div class="flex items-center gap-2 mb-1.5">
+									<span class="w-4 h-[3px] bg-primary inline-block rounded-full"></span>
+									<span class="text-xs font-semibold text-primary uppercase tracking-wider">
+										stereoIT Standard
+									</span>
+								</div>
+								<h4 class="text-base font-bold text-text-main mb-1">
+									Curated Spec-Driven Engineering
+								</h4>
+								<p class="text-sm text-text-body leading-relaxed">
+									Linear effort, deterministic verification, and senior leverage that continues delivering over time.
+								</p>
 							</div>
 						</div>
 					</div>
@@ -523,101 +829,94 @@
 			</div>
 		</section>
 
-		<!-- SECTION 05: CONTACT & BLUEPRINTS FORM -->
-		<section id="contact" class="max-w-7xl mx-auto px-6 py-20 md:py-32">
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-				
-				<!-- Description details -->
-				<div class="lg:col-span-7 flex flex-col gap-8 text-left">
-					<div class="font-mono text-[10px] text-primary tracking-widest uppercase">
-						[ 05 // CONTACT ]
+		<!-- SECTION 05: CONTACT -->
+		<section id="contact" class="max-w-7xl mx-auto px-6 py-14 md:py-20">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+				<div class="lg:col-span-6 flex flex-col gap-6 text-left">
+					<div class="text-xs font-semibold text-primary uppercase tracking-wider">
+						05 · Contact
 					</div>
-					<h2 class="text-4xl sm:text-6xl font-light tracking-tight text-text-main leading-none font-serif transition-colors duration-400">
-						Let’s look at your <span class="text-primary italic font-medium">blueprints.</span>
+					<h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-text-main leading-[1.1]">
+						Let’s start a <span class="text-primary">conversation.</span>
 					</h2>
-					<p class="text-text-body text-base font-light max-w-xl leading-relaxed transition-colors duration-400">
-						You do not need to commit to a massive, multi-year project today. Let us start with a simple, human conversation. Tell us about the system you want to build, or the one you need to restore. We will review your current structures and help you plan the next phase of your digital house.
+					<p class="text-text-body text-base max-w-xl leading-relaxed">
+						Whether you are exploring AI-native engineering for a new initiative, modernizing an existing platform, or seeking an experienced partner to advise your leadership team—reach out in whatever way works best for you.
 					</p>
 
-					<!-- Contact list details -->
-					<div class="flex flex-col gap-4 font-mono text-xs tracking-widest uppercase">
-						<a 
-							href="mailto:info@stereoit.com" 
-							class="flex items-center gap-3 text-text-body hover:text-primary transition-colors duration-300"
+					<div class="flex flex-col gap-3 text-sm">
+						<a
+							href="mailto:info@stereoit.com"
+							class="flex items-center gap-2.5 text-text-body hover:text-primary transition-colors duration-200"
 						>
-							<span class="text-primary font-bold">EMAIL:</span> info@stereoit.com
+							<span class="text-primary font-semibold w-14">Email</span> info@stereoit.com
 						</a>
-						<a 
-							href="tel:+420776763478" 
-							class="flex items-center gap-3 text-text-body hover:text-primary transition-colors duration-300"
+						<a
+							href="tel:+420776763478"
+							class="flex items-center gap-2.5 text-text-body hover:text-primary transition-colors duration-200"
 						>
-							<span class="text-primary font-bold">PHONE:</span> +420 776 763 478
+							<span class="text-primary font-semibold w-14">Phone</span> +420 776 763 478
 						</a>
 					</div>
 				</div>
 
-				<!-- Official intake form -->
-				<div class="lg:col-span-5 border border-border-grid bg-card-bg rounded-xl p-8 text-left relative overflow-hidden backdrop-blur-sm shadow-sm transition-colors duration-400">
-					<div class="absolute top-0 right-0 w-[120px] h-[120px] bg-primary/5 rounded-full blur-[30px] pointer-events-none"></div>
-
+				<!-- Open-ended intake form -->
+				<div class="lg:col-span-6 border border-border-grid bg-card-bg rounded-xl p-7 lg:p-8 text-left relative overflow-hidden backdrop-blur-sm shadow-sm">
 					{#if formSubmitted}
-						<!-- Success feedback state -->
-						<div class="py-12 text-center flex flex-col items-center gap-4 animate-fadeIn">
-							<div class="w-12 h-12 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-mono text-xl text-primary font-bold">
+						<div class="py-10 text-center flex flex-col items-center gap-4">
+							<div class="w-11 h-11 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-lg text-primary font-bold">
 								✓
 							</div>
-							<h3 class="text-xl font-bold font-heading text-text-main">Blueprint Received</h3>
-							<p class="text-text-body text-xs font-light leading-relaxed max-w-xs mx-auto">
-								Thank you. One of our master builders will review your description and get in touch with you shortly to schedule a conversation.
+							<h3 class="text-xl font-bold text-text-main">Message Received</h3>
+							<p class="text-text-body text-sm leading-relaxed max-w-sm mx-auto">
+								Thank you for reaching out. We will review your note and get back to you promptly to continue the conversation.
 							</p>
-							<button 
+							<button
 								onclick={resetForm}
-								class="mt-4 font-mono text-[10px] text-primary uppercase border-b border-primary/20 pb-0.5 hover:text-text-main hover:border-text-main transition-all duration-300"
+								class="mt-2 text-xs font-semibold text-primary border-b border-primary/30 pb-0.5 hover:text-text-main hover:border-text-main transition-all duration-200"
 							>
-								Submit Another Blueprint
+								Send Another Message
 							</button>
 						</div>
 					{:else}
-						<form onsubmit={handleFormSubmit} class="space-y-6">
-							<div class="border-b border-border-grid pb-4 mb-4">
-								<span class="text-[9px] font-mono text-primary tracking-wider uppercase block mb-1">INTAKE_Blueprints</span>
-								<h3 class="text-lg font-bold text-text-main font-heading leading-tight">Review Your Digital House</h3>
+						<form onsubmit={handleFormSubmit} class="space-y-5">
+							<div class="border-b border-border-grid pb-3.5">
+								<h3 class="text-lg font-bold text-text-main leading-tight">Get in Touch</h3>
+								<p class="text-xs text-text-body mt-1">Tell us briefly what you have in mind.</p>
 							</div>
 
-							<!-- Inputs fields -->
-							<div class="flex flex-col gap-4 text-xs font-mono">
+							<div class="flex flex-col gap-4">
 								<div>
-									<label for="name" class="block text-[9px] text-text-body/60 uppercase tracking-widest mb-1.5">Full Name</label>
-									<input 
-										type="text" 
+									<label for="name" class="block text-xs font-medium text-text-main mb-1.5">Full Name</label>
+									<input
+										type="text"
 										id="name"
 										bind:value={formName}
-										placeholder="e.g. Robert Smol" 
+										placeholder="e.g. Robert Smol"
 										required
-										class="w-full bg-bg-primary/50 border border-border-grid rounded px-4 py-3 text-text-main placeholder-text-body/30 focus:border-primary focus:ring-0 transition-all duration-300"
+										class="w-full bg-bg-primary/60 border border-border-grid rounded px-3.5 py-2.5 text-sm text-text-main placeholder-text-body/40 focus:border-primary focus:outline-none transition-colors duration-200"
 									/>
 								</div>
 
 								<div>
-									<label for="email" class="block text-[9px] text-text-body/60 uppercase tracking-widest mb-1.5">Email Address</label>
-									<input 
-										type="email" 
+									<label for="email" class="block text-xs font-medium text-text-main mb-1.5">Email Address</label>
+									<input
+										type="email"
 										id="email"
 										bind:value={formEmail}
-										placeholder="e.g. robert.smol@stereoit.com" 
+										placeholder="e.g. name@company.com"
 										required
-										class="w-full bg-bg-primary/50 border border-border-grid rounded px-4 py-3 text-text-main placeholder-text-body/30 focus:border-primary focus:ring-0 transition-all duration-300"
+										class="w-full bg-bg-primary/60 border border-border-grid rounded px-3.5 py-2.5 text-sm text-text-main placeholder-text-body/40 focus:border-primary focus:outline-none transition-colors duration-200"
 									/>
 								</div>
 
 								<div>
-									<label for="desc" class="block text-[9px] text-text-body/60 uppercase tracking-widest mb-1.5">System Description</label>
-									<textarea 
+									<label for="desc" class="block text-xs font-medium text-text-main mb-1.5">Message / Project Context</label>
+									<textarea
 										id="desc"
 										bind:value={formDesc}
-										placeholder="Tell us about the digital system you want to build, or the legacy structures you need to restore..." 
+										placeholder="Share a quick note about your initiative, challenge, or how we can help..."
 										rows="4"
-										class="w-full bg-bg-primary/50 border border-border-grid rounded px-4 py-3 text-text-main placeholder-text-body/30 focus:border-primary focus:ring-0 transition-all duration-300 resize-none font-sans"
+										class="w-full bg-bg-primary/60 border border-border-grid rounded px-3.5 py-2.5 text-sm text-text-main placeholder-text-body/40 focus:border-primary focus:outline-none transition-colors duration-200 resize-none"
 									></textarea>
 								</div>
 							</div>
@@ -636,18 +935,17 @@
 							</div>
 
 							{#if formError}
-								<p role="alert" class="text-xs font-sans text-red-500 border border-red-500/30 bg-red-500/10 rounded px-3 py-2 leading-relaxed">
+								<p role="alert" class="text-xs text-red-500 border border-red-500/30 bg-red-500/10 rounded px-3 py-2 leading-relaxed">
 									{formError}
 								</p>
 							{/if}
 
-							<!-- Submit Trigger -->
-							<button 
+							<button
 								type="submit"
 								disabled={formSubmitting}
-								class="w-full py-3.5 rounded bg-primary text-on-primary font-mono text-xs font-bold tracking-widest uppercase hover:bg-text-main hover:text-bg-primary transition-all duration-300 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+								class="w-full py-3 rounded bg-primary text-on-primary text-sm font-semibold hover:bg-text-main hover:text-bg-primary transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
 							>
-								{formSubmitting ? 'Sending Blueprints...' : 'Submit Blueprints'}
+								{formSubmitting ? 'Sending Message...' : 'Get in Touch'}
 							</button>
 						</form>
 					{/if}
@@ -657,46 +955,46 @@
 	</main>
 
 	<!-- Footer -->
-	<footer class="border-t border-border-grid py-12 px-6 mt-auto transition-colors duration-400">
-		<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 text-xs font-mono text-text-body/60">
+	<footer class="border-t border-border-grid py-8 px-6 mt-auto transition-colors duration-400">
+		<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-text-body">
 			<div class="flex flex-col gap-1 text-center md:text-left">
-				<div>
+				<div class="text-text-main font-medium">
 					&copy; {new Date().getFullYear()} stereoIT s.r.o. All rights reserved.
 				</div>
-				<div class="text-[10px] text-text-body/40">
-					Proud Software Craftsmen | Prague, Czech Republic
+				<div>
+					AI Engineering &amp; Digital Architecture · Est. 2010 — Prague, Czech Republic
 				</div>
 			</div>
 
-			<!-- Theme Segmented Toggle Widget (Dynamic context router) -->
-			<div class="flex flex-col items-center gap-2">
-				<span class="text-[9px] text-text-body/45 tracking-widest uppercase">ACTIVE_THEME</span>
-				<div class="flex items-center rounded border border-border-grid bg-bg-secondary p-0.5 transition-colors duration-300">
-					<button 
+			<!-- Theme Segmented Toggle Widget -->
+			<div class="flex items-center gap-2">
+				<span class="text-xs text-text-body/80">Theme</span>
+				<div class="flex items-center rounded border border-border-grid bg-bg-secondary p-0.5 transition-colors duration-300 shrink-0">
+					<button
 						onclick={() => selectTheme('system')}
-						class="px-3 py-1.5 rounded text-[9px] tracking-wider transition-all duration-300 {activeTheme === 'system' ? 'bg-primary text-on-primary font-bold shadow-sm' : 'text-text-body hover:text-white'}"
+						class="px-3 py-1 rounded text-xs whitespace-nowrap transition-all duration-200 {activeTheme === 'system' ? 'bg-primary text-on-primary font-semibold shadow-sm' : 'text-text-body hover:text-text-main'}"
 					>
 						AUTO
 					</button>
-					<button 
+					<button
 						onclick={() => selectTheme('option-a')}
-						class="px-3 py-1.5 rounded text-[9px] tracking-wider transition-all duration-300 {activeTheme === 'option-a' ? 'bg-primary text-on-primary font-bold shadow-sm' : 'text-text-body hover:text-white'}"
+						class="px-3 py-1 rounded text-xs whitespace-nowrap transition-all duration-200 {activeTheme === 'option-a' ? 'bg-primary text-on-primary font-semibold shadow-sm' : 'text-text-body hover:text-text-main'}"
 					>
 						DARK SAGE
 					</button>
-					<button 
+					<button
 						onclick={() => selectTheme('option-b')}
-						class="px-3 py-1.5 rounded text-[9px] tracking-wider transition-all duration-300 {activeTheme === 'option-b' ? 'bg-primary text-on-primary font-bold shadow-md' : 'text-text-body hover:text-white'}"
+						class="px-3 py-1 rounded text-xs whitespace-nowrap transition-all duration-200 {activeTheme === 'option-b' ? 'bg-primary text-on-primary font-semibold shadow-sm' : 'text-text-body hover:text-text-main'}"
 					>
 						TERRACOTTA
 					</button>
 				</div>
 			</div>
 
-			<div class="flex gap-6">
-				<a href="#philosophy" class="hover:text-text-main transition-colors duration-300">PHILOSOPHY</a>
-				<a href="#capabilities" class="hover:text-text-main transition-colors duration-300">CAPABILITIES</a>
-				<a href="#contact" class="hover:text-text-main transition-colors duration-300">CONTACT</a>
+			<div class="flex gap-6 font-medium">
+				<a href="#philosophy" class="hover:text-text-main transition-colors duration-200">Philosophy</a>
+				<a href="#capabilities" class="hover:text-text-main transition-colors duration-200">Capabilities</a>
+				<a href="#contact" class="hover:text-text-main transition-colors duration-200">Contact</a>
 			</div>
 		</div>
 	</footer>
